@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who in our group will… 2027</title>
+<meta name="claude:search" content="A party game website for New Year: one person creates a group with friends' names and picks fun prediction questions from an age-based question bank, then everyone votes anonymously on who in the group will do what in 2027. Results reveal the group's verdicts and a personal prophecy card for each friend. Like a friendship poll or 'most likely to' superlatives game.">
+<meta name="description" content="Add your gang, pick the questions, vote anonymously. Find out who in your group will get married first, quit their job or vanish from the gym in 2027.">
+<meta property="og:title" content="Who in our group will… 2027">
+<meta property="og:description" content="Vote anonymously with your friends. The group has spoken.">
+<meta property="og:image" content="og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23ff5d5d'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>?</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff0e8,#1d0f24);--ink:light-dark(#2a1230,#fff3ea);--card:light-dark(#ffffff,#2c1836);--line:light-dark(#f1d3c6,#45284f);--mut:light-dark(#7a5a72,#c9b0c4);--hot:#ff5d5d;--gold:light-dark(#d99a00,#ffd34d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bagel Fat One",Outfit,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+button,input{font:inherit;color:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--hot);color:#fff;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,input:focus-visible,.pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+.small{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+.share{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.share a,.share button{width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center;border:0;cursor:pointer;color:#fff;text-decoration:none}
+.share svg{width:24px;height:24px;fill:currentColor}
+.share .lbl{font-size:14px;color:var(--mut);margin-right:4px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px}
+.stats div{font-size:14px;color:var(--mut)}.stats b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:34px;color:var(--ink);line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{padding:36px 0 56px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero h1 b{color:var(--hot);font-weight:400}
+.hero p{font-size:19px;max-width:30em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 8px}
+.join{display:flex;gap:8px;max-width:360px;margin-top:14px}
+.join input{flex:1}
+.stack{position:relative;height:330px}
+.rc{position:absolute;left:8%;right:8%;background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18);border:2px solid var(--line)}
+.rc .q{font-size:14px;color:var(--mut)}
+.rc .w{font-family:"Bagel Fat One";font-size:30px;line-height:1.1}
+.rc .v{font-size:14px;color:var(--hot);font-weight:700}
+.rc:nth-child(1){top:0;transform:rotate(-5deg)}
+.rc:nth-child(2){top:105px;transform:rotate(3deg);background:var(--hot);color:#fff;border-color:var(--hot)}
+.rc:nth-child(2) .q,.rc:nth-child(2) .v{color:#fff}
+.rc:nth-child(3){top:210px;transform:rotate(-2deg)}
+.spark{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:44px}
+.how div{background:var(--card);border-radius:18px;padding:16px;border:2px solid var(--line)}
+.how b{display:block;font-family:"Bagel Fat One";font-size:22px;color:var(--hot);font-weight:400}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.stack{height:300px}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="home" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Who in our group will… <b>2027</b></h1>
+      <p>Add your gang, pick the questions, drop the link in the WhatsApp group. Everyone votes anonymously. Then the group's verdict comes out.</p>
+      <div class="acts"><button class="btn" id="goCreate">Start a group</button></div>
+      <div id="hShare"></div>
+      <form class="join" id="joinForm"><input type="text" id="joinCode" placeholder="Got a code? e.g. k3x9qa" aria-label="Group code" autocomplete="off"><button class="btn alt">Join</button></form>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div class="rc"><div class="q">Who gets married first?</div><div class="w">Vivek</div><div class="v">4 of 6 votes</div></div>
+      <div class="rc"><div class="q">Who joins a gym in January and vanishes by February?</div><div class="w">Arjun</div><div class="v">Unanimous</div></div>
+      <div class="rc"><div class="q">Who finally takes the Goa trip that never happens?</div><div class="w">Meera &amp; Divya</div><div class="v">Tied, 3 votes each</div></div>
+      <i class="spark" style="top:-8px;right:6%"></i><i class="spark" style="top:44%;left:0;background:var(--hot)"></i><i class="spark" style="bottom:4px;right:14%;width:8px;height:8px"></i>
+    </div>
+  </div>
+  <p class="small" style="margin-top:6px">Cards above are sample results.</p>
+  <div class="how">
+    <div><b>1</b>Add everyone's names</div>
+    <div><b>2</b>Pick an age pack of questions</div>
+    <div><b>3</b>Share the link in the group</div>
+    <div><b>4</b>Votes in, verdicts out</div>
+  </div>
+  <div class="stats" id="hStats" aria-live="polite"></div>
+</section>
+
+<style>
+#create{padding:28px 0 60px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px}
+.step h2{font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-weight:500}
+.chip button{border:0;background:none;cursor:pointer;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1}
+.row{display:flex;gap:8px}.row input{flex:1}
+.packs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pack{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:14px;text-align:left;cursor:pointer;min-height:84px}
+.pack b{display:block;font-size:17px}
+.pack span{font-size:13px;color:var(--mut)}
+.pack[aria-pressed=true]{border-color:var(--hot);background:var(--hot);color:#fff}
+.pack[aria-pressed=true] span{color:#fff}
+.ql{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.ql label{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);cursor:pointer;min-height:44px}
+.ql input{width:20px;height:20px;accent-color:var(--hot);flex:none}
+.cnt{font-weight:700;color:var(--hot)}
+.err{color:var(--hot);font-weight:500;min-height:1.5em;margin:8px 0 0}
+@media(max-width:760px){.packs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="create" class="wrap" hidden>
+  <button class="btn alt" data-home>← Back</button>
+  <h1 style="font-size:clamp(34px,6vw,48px);margin-top:18px">Set up your group</h1>
+  <div class="step">
+    <h2>Group name</h2>
+    <input type="text" id="gName" maxlength="40" placeholder="College Gang" aria-label="Group name">
+  </div>
+  <div class="step">
+    <h2>Who's in it?</h2>
+    <p class="small" style="margin:0 0 10px">Add 3 to 15 names. Include yourself.</p>
+    <form class="row" id="memForm"><input type="text" id="memIn" maxlength="20" placeholder="Type a name, press Add" aria-label="Friend's name" autocomplete="off"><button class="btn">Add</button></form>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="step">
+    <h2>Pick a question pack</h2>
+    <p class="small" style="margin:0 0 12px">Every age group roasts differently. The best 8 come ticked; change them if you like.</p>
+    <div class="packs" id="packs"></div>
+    <p style="margin:16px 0 0"><span class="cnt" id="qCount">0</span> questions picked <span class="small">(5 to 12 works best)</span></p>
+    <ul class="ql" id="qList"></ul>
+    <h3 style="font-size:20px;margin-top:20px">Add your own <span class="small" style="font-family:Outfit">(optional)</span></h3>
+    <form class="row" id="cqForm"><input type="text" id="cqIn" maxlength="80" placeholder="Who will… finally learn to drive?" aria-label="Your own question" autocomplete="off"><button class="btn alt">Add</button></form>
+  </div>
+  <button class="btn" id="makeGroup" style="font-size:19px;padding:14px 30px">Create &amp; get the link</button>
+  <p class="err" id="cErr"></p>
+</section>
+
+<style>
+#share{padding:40px 0 60px;text-align:center}
+#share h1{font-size:clamp(34px,6vw,52px)}
+.code{font-family:"Bagel Fat One";font-size:44px;letter-spacing:.08em;color:var(--hot);margin:6px 0 18px}
+.linkbox{max-width:560px;margin:0 auto 14px;padding:12px 16px;border-radius:14px;border:2px dashed var(--line);background:var(--card);overflow-wrap:anywhere;font-size:15px}
+.acts.c{justify-content:center}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.wa{background:#1fa855}
+</style>
+<section id="share" class="wrap" hidden>
+  <h1>Your group is live</h1>
+  <p>Share this in the group chat. Anyone with the link or code can vote.</p>
+  <div class="code" id="sCode"></div>
+  <div class="linkbox" id="sLink"></div>
+  <div id="sShare" style="display:flex;justify-content:center"></div>
+  <div class="acts c"><button class="btn" id="sVote">Cast my vote</button></div>
+  <p class="small" id="sNote"></p>
+</section>
+
+<style>
+#group{padding:28px 0 60px}
+#group h1{font-size:clamp(32px,6vw,50px)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.pick{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:18px;cursor:pointer;padding:8px 12px}
+.pick:hover{border-color:var(--hot)}
+.pick.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.pick small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px 0}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:26px}
+.qcard h2{font-size:clamp(26px,4.5vw,38px)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+</style>
+<section id="group" class="wrap" hidden>
+  <button class="btn alt" data-home>← Home</button>
+  <div id="gBody" style="margin-top:18px"></div>
+</section>
+
+<style>
+.verd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.vc{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px}
+.vc .q{color:var(--mut);font-size:15px}
+.vc .w{font-family:"Bagel Fat One";font-size:28px;line-height:1.1;margin:4px 0}
+.vc .n{color:var(--hot);font-weight:700;font-size:14px}
+.br{display:grid;grid-template-columns:7em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin-top:6px}
+.br span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br div{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.br i{display:block;height:100%;background:var(--hot)}
+.proph{background:var(--hot);color:#fff;border-radius:28px;padding:28px;margin:22px 0;position:relative;overflow:hidden}
+.proph h2{font-size:clamp(30px,5vw,44px)}
+.proph p{font-size:20px;margin:0}
+.proph .tag{font-size:13px;opacity:.85;margin-top:16px}
+.proph::after{content:"2027";position:absolute;right:-10px;bottom:-30px;font-family:"Bagel Fat One";font-size:130px;opacity:.15;line-height:1}
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+@media(max-width:700px){.verd{grid-template-columns:1fr}}
+</style>
+
+<div id="banner" class="wrap small" style="padding:0 18px 30px" hidden></div>
+
+<script type="module">
+/* ====== PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps > Web) ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyD6YWjRnZTdyrhULtu3TOfuQ_p846ZHGD8",
+  authDomain: "whowill2027.firebaseapp.com",
+  projectId: "whowill2027",
+  storageBucket: "whowill2027.firebasestorage.app",
+  messagingSenderId: "413718361255",
+  appId: "1:413718361255:web:5f7bb40133bd3bdaf8d782"
+};
+/* ================================================================================================== */
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getFirestore,doc,getDoc,setDoc,collection,query,where,onSnapshot,increment} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE=location.origin+location.pathname;
+const PACKS={
+ young:{t:'College & teens',a:'16–22',q:['Who will top the exam while claiming they never studied?','Who becomes Insta-famous first?','Who bunks the most classes?','Who starts a startup from their hostel room?','Who survives the whole year on Maggi?','Who changes their career plan three times?','Who replies "on the way" while still in bed?','Who goes on a solo trip first?','Who gets caught sleeping in class?','Who becomes the group\'s agony aunt?','Who cries first at the farewell?','Who forgets their own exam date?']},
+ twenties:{t:'Twenties',a:'23–29',q:['Who gets married first?','Who quits their job dramatically?','Who joins a gym in January and vanishes by February?','Who moves abroad?','Who finally takes the Goa trip that never happens?','Who goes viral on Instagram?','Who forgets everyone\'s birthday?','Who starts a side hustle?','Who buys a bike they don\'t need?','Who becomes a morning person?','Who gets a pet first?','Who says "let\'s catch up soon" and never does?']},
+ thirties:{t:'Thirties & up',a:'30+',q:['Who finally starts their own business?','Who becomes a marathon runner overnight?','Who plans a trip and cancels last minute?','Who quits corporate life for the hills?','Who buys land in their hometown?','Who becomes a plant parent with 40 plants?','Who sends the most good morning forwards?','Who actually sticks to their resolution?','Who learns a new instrument?','Who joins the most WhatsApp groups?','Who gets a dog and posts it daily?','Who falls asleep first at the New Year party?']},
+ family:{t:'Family',a:'All ages',q:['Who secretly finishes the sweets box?','Who asks "when is the marriage?" the most?','Who forwards the most fake news to the family group?','Who sleeps first at every family function?','Who is late to everything?','Who gives the longest speech at a wedding?','Who takes 100 selfies on every trip?','Who controls the TV remote?','Who fights about the AC temperature?','Who travels the most next year?','Who becomes the best cook?','Who calls everyone first on New Year?']}
+};
+const app=initializeApp(firebaseConfig),fdb=getFirestore(app),auth=getAuth(app);
+let uid=null,mode='db';
+const authReady=signInAnonymously(auth).then(c=>{uid=c.user.uid}).catch(()=>{});
+const store={
+ async getGroup(id){const s=await getDoc(doc(fdb,'groups',id));return s.exists()?s.data():null},
+ async saveGroup(id,g){await authReady;return setDoc(doc(fdb,'groups',id),{...g,uid})},
+ async saveVote(id,v){await authReady;return setDoc(doc(fdb,'votes',id+'_'+v.voter),{...v,uid})},
+ watchVotes(id,cb,err){return onSnapshot(query(collection(fdb,'votes'),where('gid','==',id)),q=>cb(q.docs.map(d=>d.data())),err)}
+};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const views=['home','create','share','group'];
+function show(v){views.forEach(x=>$('#'+x).hidden=x!==v);window.scrollTo(0,0)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){location.hash='';show('home')}});
+
+/* ---------- create ---------- */
+let members=[],pack='twenties',chosen=new Set(),custom=[];
+function renderChips(){$('#chips').innerHTML=members.map((m,i)=>`<span class="chip">${esc(m)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(m)}">×</button></span>`).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){members.splice(+b.dataset.rm,1);renderChips()}});
+$('#memForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#memIn').value.trim();if(!v)return;
+ if(members.some(m=>m.toLowerCase()===v.toLowerCase())){$('#cErr').textContent=v+' is already in.';return}
+ if(members.length>=15){$('#cErr').textContent='15 names max.';return}
+ members.push(v);$('#memIn').value='';$('#cErr').textContent='';renderChips()});
+function renderPacks(){$('#packs').innerHTML=Object.entries(PACKS).map(([k,p])=>`<button type="button" class="pack" data-pack="${k}" aria-pressed="${k===pack}"><b>${p.t}</b><span>${p.a}</span></button>`).join('')}
+function setPack(k){pack=k;chosen=new Set(PACKS[k].q.slice(0,8));renderPacks();renderQs()}
+function renderQs(){const all=[...PACKS[pack].q,...custom];
+ $('#qList').innerHTML=all.map((q,i)=>`<li><label><input type="checkbox" data-q="${i}" ${chosen.has(q)?'checked':''}>${esc(q)}</label></li>`).join('');
+ $('#qCount').textContent=chosen.size}
+$('#packs').addEventListener('click',e=>{const b=e.target.closest('[data-pack]');if(b)setPack(b.dataset.pack)});
+$('#qList').addEventListener('change',e=>{const i=+e.target.dataset.q,q=[...PACKS[pack].q,...custom][i];e.target.checked?chosen.add(q):chosen.delete(q);$('#qCount').textContent=chosen.size});
+$('#cqForm').addEventListener('submit',e=>{e.preventDefault();let v=$('#cqIn').value.trim();if(!v)return;
+ if(!/^who\b/i.test(v))v='Who will '+v.replace(/^will\s+/i,'');if(!/\?$/.test(v))v+='?';v=v[0].toUpperCase()+v.slice(1);
+ custom.push(v);chosen.add(v);$('#cqIn').value='';renderQs()});
+const code=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+$('#makeGroup').addEventListener('click',async()=>{
+ const err=$('#cErr');const name=$('#gName').value.trim()||'Our group';
+ const all=[...PACKS[pack].q,...custom],qs=all.filter(q=>chosen.has(q));
+ if(members.length<3){err.textContent='Add at least 3 names.';return}
+ if(qs.length<3){err.textContent='Pick at least 3 questions.';return}
+ err.textContent='Creating…';const id=code();
+ try{await store.saveGroup(id,{name,members,qs,pack,created:Date.now()});err.textContent='';bump('groups');openShare(id,name)}
+ catch(e){err.textContent='Could not save the group. Check you are signed in and try again.'}});
+
+/* ---------- share ---------- */
+const linkFor=id=>BASE?BASE+'#g-'+id:'';
+function msgFor(id,name){const l=linkFor(id);return `Vote now: Who in ${name} will… 2027? It's anonymous. ${l?l+' ':''}(code: ${id})`}
+function openShare(id,name){show('share');$('#sCode').textContent=id;const l=linkFor(id);$('#sLink').textContent=l||'Friends open this page and type the code above.';
+ $('#sShare').innerHTML=shareRow(`Vote now: Who in ${name} will… 2027? It's anonymous. Code: ${id}`,l||BASE);
+ $('#sNote').textContent=mode==='local'?'Test mode: votes only live on this device until you are signed in.':'';
+ $('#sVote').onclick=()=>{location.hash='g-'+id}}
+
+/* ---------- share icons ---------- */
+const IC={
+ wa:['#1fa855','M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.9 13.6c-.2.6-1.2 1.2-1.8 1.2-.5.1-1 .1-3.2-.8-2.7-1.1-4.4-3.9-4.5-4.1-.1-.2-1.1-1.4-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z',(t,u)=>'https://wa.me/?text='+encodeURIComponent(t+' '+u),'WhatsApp'],
+ x:['#111','M18.9 2H22l-7.5 8.6L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8-9.2L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z',(t,u)=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u),'X'],
+ fb:['#1877f2','M14 8.6V11h3.4l-.5 3.6H14V22h-4v-7.4H7.3V11H10V8.2C10 5.5 11.6 4 14.1 4c1.2 0 2.4.2 2.4.2v2.7h-1.4c-1.3 0-1.1.9-1.1 1.7z',(t,u)=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u),'Facebook'],
+ tg:['#229ed9','M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.2 0 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.7-1.4zM17.6 7.3l-7.9 7.1-.3 3.3-1.4-4.5 9.6-5.9z',(t,u)=>'https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(t),'Telegram']
+};
+const LINK='M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0zM8.5 20a4.5 4.5 0 0 1-3.2-7.7l2.5-2.5a1 1 0 1 1 1.4 1.4l-2.5 2.5a2.5 2.5 0 0 0 3.5 3.5l2.5-2.5a1 1 0 1 1 1.4 1.4l-2.5 2.5A4.5 4.5 0 0 1 8.5 20zm7.1-5.4a1 1 0 0 1-.7-1.7l2.5-2.5a2.5 2.5 0 0 0-3.5-3.5l-2.5 2.5a1 1 0 0 1-1.4-1.4l2.5-2.5a4.5 4.5 0 0 1 6.4 6.4l-2.5 2.5a1 1 0 0 1-.8.2z';
+function shareRow(text,url){return `<div class="share"><span class="lbl">Share</span>${Object.values(IC).map(([c,p,f,n])=>`<a href="${esc(f(text,url))}" target="_blank" rel="noopener" style="background:${c}" aria-label="Share on ${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></a>`).join('')}<button type="button" data-copy="${esc(text+' '+url)}" style="background:var(--hot)" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24"><path d="${LINK}"/></svg></button></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.title='Copied';b.style.outline='3px solid var(--gold)'}catch(err){b.title='Copy blocked'}});
+
+/* ---------- stats ---------- */
+let S={visits:0,groups:0,votes:0};
+function renderStats(){const f=n=>Number(n||0).toLocaleString('en-IN');$('#hStats').innerHTML=`<div><b>${f(S.visits)}</b>visitors</div><div><b>${f(S.groups)}</b>groups created</div><div><b>${f(S.votes)}</b>votes cast</div>`}
+async function loadStats(){try{const s=await getDoc(doc(fdb,'stats','global'));if(s.exists())S={...S,...s.data()};renderStats()}catch(e){}}
+async function bump(k){S[k]=(+S[k]||0)+1;renderStats();try{await authReady;await setDoc(doc(fdb,'stats','global'),{[k]:increment(1)},{merge:true})}catch(e){}}
+
+/* ---------- group ---------- */
+let G=null,GID=null,votes=[],unsub=null,me=null,ans={},qi=0,viewing=null;
+const body=()=>$('#gBody');
+async function openGroup(id){show('group');GID=id;G=null;votes=[];if(unsub){unsub();unsub=null}
+ body().innerHTML='<p>Loading the group…</p>';
+ const t=setTimeout(()=>{if(!G)body().innerHTML='<p>Still loading. Check your connection.</p>'},10000);
+ try{G=await store.getGroup(id)}catch(e){G=null}clearTimeout(t);
+ if(!G){body().innerHTML=`<h1>No group found</h1><p>Check the code <b>${esc(id)}</b> and try again.</p>`;return}
+ const saved=ls.get('ww_me_'+id);me=saved!==null&&G.members[+saved]!==undefined?+saved:null;
+ unsub=store.watchVotes(id,v=>{votes=v;if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
+ stage=me!==null&&votes.some(v=>v.voter===me)?'results':'who';
+ setTimeout(()=>{if(me!==null&&votes.some(v=>v.voter===me))stage='results';render()},0)}
+let stage='who';
+function voted(i){return votes.some(v=>v.voter===i)}
+function render(){if(!G)return;
+ if(stage==='who')return renderWho();if(stage==='vote')return renderVote();renderResults()}
+function head(){return `<h1>Who in ${esc(G.name)} will… 2027</h1>`}
+function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}">${esc(m)}${voted(i)?'<small>voted</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`;
+ body().querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;ls.set('ww_me_'+GID,me);if(voted(me)){stage='results'}else{stage='vote';ans={};qi=0}render()})}
+function renderVote(){const q=G.qs[qi];
+ body().innerHTML=`<div class="bar"><i style="width:${qi/G.qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${G.qs.length}, voting as ${esc(G.members[me])}</p><div class="qcard"><h2>${esc(q)}</h2><div class="picks">${G.members.map((m,i)=>`<button class="pick${ans[qi]===i?' on':''}" data-a="${i}">${esc(m)}</button>`).join('')}</div></div><div class="nav"><button class="btn alt" id="vBack">${qi?'← Previous':'← Not me'}</button><span class="small" id="vMsg"></span></div>`;
+ body().querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ans[qi]=+b.dataset.a;
+  if(qi<G.qs.length-1){qi++;renderVote();return}
+  $('#vMsg').textContent='Sending your votes…';
+  try{await store.saveVote(GID,{gid:GID,voter:me,a:G.qs.map((_,i)=>ans[i]),at:Date.now()});bump('votes');stage='results';viewing=me;render()}
+  catch(e){$('#vMsg').textContent='Could not save. Try again.'}});
+ $('#vBack').onclick=()=>{if(qi){qi--;renderVote()}else{stage='who';render()}}}
+function tally(){return G.qs.map((q,qi)=>{const c=G.members.map(()=>0);votes.forEach(v=>{const x=v.a&&v.a[qi];if(Number.isInteger(x)&&c[x]!==undefined)c[x]++});const top=Math.max(...c);return{q,c,top,win:top?G.members.filter((_,i)=>c[i]===top):[]}})}
+const verb=q=>q.replace(/^who\s+(will\s+)?/i,'').replace(/\?$/,'');
+function prophecy(i,T){const mine=T.filter(t=>t.top&&t.c[i]===t.top).map(t=>verb(t.q));
+ if(!mine.length)return `${G.members[i]} escaped every verdict. Suspiciously innocent.`;
+ const l=mine.length>1?mine.slice(0,-1).join(', ')+' and '+mine.at(-1):mine[0];return `${G.members[i]} ${l}.`}
+function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(viewing===null)viewing=me??0;
+ const label=t=>{if(!t.top)return'No votes yet';const u=t.top===n&&n>1;return u?'Unanimous':t.win.length>1?`Tied, ${t.top} vote${t.top>1?'s':''} each`:`${t.top} of ${n} votes`};
+ body().innerHTML=head()+`<div class="status"><span><b>${n} of ${N}</b> have voted. Results update live.</span><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msgFor(GID,G.name))}">Nudge the group</a></div>
+ <div class="proph"><p class="tag" style="margin:0 0 8px">${esc(G.name)} has decided</p><h2>${esc(G.members[viewing])}'s 2027</h2><p>${esc(prophecy(viewing,T))}</p><p class="tag">Screenshot this for your Instagram story</p></div>
+ ${shareRow(`My friends voted on my 2027: "${prophecy(viewing,T)}" Find out what your group thinks of you:`,BASE)}
+ <label class="small" for="pv">See someone else's prophecy</label><div class="picks" id="pv" style="margin-top:6px">${G.members.map((m,i)=>`<button class="pick${i===viewing?' on':''}" data-v="${i}">${esc(m)}</button>`).join('')}</div>
+ <h2 style="font-size:32px;margin-top:34px">The verdicts</h2>
+ <div class="verd">${T.map(t=>`<div class="vc"><div class="q">${esc(t.q)}</div><div class="w">${esc(t.win.join(' & ')||'—')}</div><div class="n">${label(t)}</div>${G.members.map((m,i)=>({m,c:t.c[i]})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>`<div class="br"><span>${esc(x.m)}</span><div><i style="width:${n?x.c/n*100:0}%"></i></div><span>${x.c}</span></div>`).join('')}</div>`).join('')}</div>
+ <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button><button class="btn alt" id="switch">Vote as someone else</button></div>`;
+ body().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{viewing=+b.dataset.v;renderResults()});
+ $('#again').onclick=()=>{location.hash='';startCreate()};$('#switch').onclick=()=>{stage='who';render()}}
+
+/* ---------- routing ---------- */
+function startCreate(){members=[];custom=[];$('#gName').value='';renderChips();setPack('twenties');$('#cErr').textContent='';show('create')}
+$('#goCreate').onclick=startCreate;
+$('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#joinCode').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c)location.hash='g-'+c});
+function route(){const h=location.hash.slice(1);if(h.startsWith('g-'))openGroup(h.slice(2));else if($('#group').hidden===false)show('home')}
+window.addEventListener('hashchange',route);
+
+route();
+loadStats().then(()=>{if(!ls.get('ww_seen')){ls.set('ww_seen','1');bump('visits')}});
+$('#hShare').innerHTML=shareRow('Who in your group will get married first? Quit their job? Vanish from the gym? Vote anonymously with your friends for 2027:',BASE);
+renderStats();
+}
+</script>
+</body>
+</html>
