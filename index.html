@@ -161,6 +161,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .pick{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:18px;cursor:pointer;padding:8px 12px}
 .pick:hover{border-color:var(--hot)}
+.pick:disabled{opacity:.45;cursor:default}
 .pick.on{background:var(--hot);border-color:var(--hot);color:#fff}
 .pick small{display:block;font-weight:400;font-size:13px;opacity:.8}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px 0}
@@ -304,7 +305,7 @@ function voted(i){return votes.some(v=>v.voter===i)}
 function render(){if(!G)return;
  if(stage==='who')return renderWho();if(stage==='vote')return renderVote();renderResults()}
 function head(){return `<h1>Who in ${esc(G.name)} will… 2027</h1>`}
-function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}">${esc(m)}${voted(i)?'<small>voted</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`;
+function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}" ${voted(i)&&i!==me?'disabled':''}>${esc(m)}${voted(i)?'<small>voted</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`;
  body().querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;ls.set('ww_me_'+GID,me);if(voted(me)){stage='results'}else{stage='vote';ans={};qi=0}render()})}
 function renderVote(){const q=G.qs[qi];
  body().innerHTML=`<div class="bar"><i style="width:${qi/G.qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${G.qs.length}, voting as ${esc(G.members[me])}</p><div class="qcard"><h2>${esc(q)}</h2><div class="picks">${G.members.map((m,i)=>`<button class="pick${ans[qi]===i?' on':''}" data-a="${i}">${esc(m)}</button>`).join('')}</div></div><div class="nav"><button class="btn alt" id="vBack">${qi?'← Previous':'← Not me'}</button><span class="small" id="vMsg"></span></div>`;
@@ -327,9 +328,9 @@ function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(vi
  <label class="small" for="pv">See someone else's prophecy</label><div class="picks" id="pv" style="margin-top:6px">${G.members.map((m,i)=>`<button class="pick${i===viewing?' on':''}" data-v="${i}">${esc(m)}</button>`).join('')}</div>
  <h2 style="font-size:32px;margin-top:34px">The verdicts</h2>
  <div class="verd">${T.map(t=>`<div class="vc"><div class="q">${esc(t.q)}</div><div class="w">${esc(t.win.join(' & ')||'—')}</div><div class="n">${label(t)}</div>${G.members.map((m,i)=>({m,c:t.c[i]})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>`<div class="br"><span>${esc(x.m)}</span><div><i style="width:${n?x.c/n*100:0}%"></i></div><span>${x.c}</span></div>`).join('')}</div>`).join('')}</div>
- <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button><button class="btn alt" id="switch">Vote as someone else</button></div>`;
+ <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button></div>`;
  body().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{viewing=+b.dataset.v;renderResults()});
- $('#again').onclick=()=>{location.hash='';startCreate()};$('#switch').onclick=()=>{stage='who';render()}}
+ $('#again').onclick=()=>{location.hash='';startCreate()}}
 
 /* ---------- routing ---------- */
 function startCreate(){members=[];custom=[];$('#gName').value='';renderChips();setPack('twenties');$('#cErr').textContent='';show('create')}
