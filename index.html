@@ -38,9 +38,21 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
 </style>
 </head>
 <body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;max-width:1000px;margin:0 auto}
+.logo{font-family:"Bagel Fat One";font-size:22px;color:var(--ink);text-decoration:none}
+.logo b{color:var(--hot);font-weight:400}
+.tnav{display:flex;gap:8px;align-items:center}
+.tnav .btn{min-height:44px;padding:8px 16px;font-size:15px}
+.who{font-size:14px;color:var(--mut);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){.who{display:none}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:min(92vw,460px);font-size:15px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+</style>
+<header class="top"><a href="#" class="logo">whowill<b>2027</b></a><nav class="tnav"><a class="btn alt" href="#mine">My groups</a><span class="who" id="who"></span><button class="btn" id="authBtn">Sign in</button></nav></header>
+<div id="toast" role="status" hidden></div>
 
 <style>
-#home{padding:36px 0 56px}
+#home{padding-block:36px 56px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
 .hero h1{font-size:clamp(40px,7vw,64px)}
 .hero h1 b{color:var(--hot);font-weight:400}
@@ -67,7 +79,7 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
   <div class="hero">
     <div>
       <h1>Who in our group will… <b>2027</b></h1>
-      <p>Add your gang, pick the questions, drop the link in the WhatsApp group. Everyone votes anonymously. Then the group's verdict comes out.</p>
+      <p>Pick your gang (office, cousins, school friends, bikers…), drop the link in the WhatsApp group. Everyone votes anonymously. Then the group's verdict comes out.</p>
       <div class="acts"><button class="btn" id="goCreate">Start a group</button></div>
       <div id="hShare"></div>
       <form class="join" id="joinForm"><input type="text" id="joinCode" placeholder="Got a code? e.g. k3x9qa" aria-label="Group code" autocomplete="off"><button class="btn alt">Join</button></form>
@@ -82,7 +94,7 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
   <p class="small" style="margin-top:6px">Cards above are sample results.</p>
   <div class="how">
     <div><b>1</b>Add everyone's names</div>
-    <div><b>2</b>Pick an age pack of questions</div>
+    <div><b>2</b>Pick your group type</div>
     <div><b>3</b>Share the link in the group</div>
     <div><b>4</b>Votes in, verdicts out</div>
   </div>
@@ -90,7 +102,7 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
 </section>
 
 <style>
-#create{padding:28px 0 60px}
+#create{padding-block:28px 60px}
 .step{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px}
 .step h2{font-size:28px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -124,8 +136,8 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
     <div class="chips" id="chips"></div>
   </div>
   <div class="step">
-    <h2>Pick a question pack</h2>
-    <p class="small" style="margin:0 0 12px">Every age group roasts differently. The best 8 come ticked; change them if you like.</p>
+    <h2>What kind of group?</h2>
+    <p class="small" style="margin:0 0 12px">Pick the kind of group. The best 8 come ticked; change them if you like.</p>
     <div class="packs" id="packs"></div>
     <p style="margin:16px 0 0"><span class="cnt" id="qCount">0</span> questions picked <span class="small">(5 to 12 works best)</span></p>
     <ul class="ql" id="qList"></ul>
@@ -137,7 +149,7 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
 </section>
 
 <style>
-#share{padding:40px 0 60px;text-align:center}
+#share{padding-block:40px 60px;text-align:center}
 #share h1{font-size:clamp(34px,6vw,52px)}
 .code{font-family:"Bagel Fat One";font-size:44px;letter-spacing:.08em;color:var(--hot);margin:6px 0 18px}
 .linkbox{max-width:560px;margin:0 auto 14px;padding:12px 16px;border-radius:14px;border:2px dashed var(--line);background:var(--card);overflow-wrap:anywhere;font-size:15px}
@@ -156,7 +168,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 </section>
 
 <style>
-#group{padding:28px 0 60px}
+#group{padding-block:28px 60px}
 #group h1{font-size:clamp(32px,6vw,50px)}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
 .pick{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:18px;cursor:pointer;padding:8px 12px}
@@ -194,6 +206,21 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media(max-width:700px){.verd{grid-template-columns:1fr}}
 </style>
 
+<style>
+#mine{padding-block:28px 60px}
+.gl{display:grid;gap:10px;margin-top:16px}
+.gi{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-decoration:none}
+.gi:hover{border-color:var(--hot)}
+.gi b{font-size:19px}.gi span{font-size:14px;color:var(--mut)}
+.gi .tagc{font-size:13px;font-weight:700;color:var(--hot);white-space:nowrap}
+</style>
+<section id="mine" class="wrap" hidden>
+  <h1 style="font-size:clamp(34px,6vw,48px)">My groups</h1>
+  <p id="mNote" class="small"></p>
+  <div class="gl" id="mList"></div>
+  <div class="acts"><button class="btn" id="mNew">Start a new group</button></div>
+</section>
+
 <div id="banner" class="wrap small" style="padding:0 18px 30px" hidden></div>
 
 <script type="module">
@@ -208,35 +235,57 @@ const firebaseConfig = {
 };
 /* ================================================================================================== */
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getFirestore,doc,getDoc,setDoc,collection,query,where,onSnapshot,increment} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,getDoc,getDocs,setDoc,collection,query,where,onSnapshot,increment} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,linkWithPopup,signInWithCredential,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=location.origin+location.pathname;
 const PACKS={
- young:{t:'College & teens',a:'16–22',q:['Who will top the exam while claiming they never studied?','Who becomes Insta-famous first?','Who bunks the most classes?','Who starts a startup from their hostel room?','Who survives the whole year on Maggi?','Who changes their career plan three times?','Who replies "on the way" while still in bed?','Who goes on a solo trip first?','Who gets caught sleeping in class?','Who becomes the group\'s agony aunt?','Who cries first at the farewell?','Who forgets their own exam date?']},
- twenties:{t:'Twenties',a:'23–29',q:['Who gets married first?','Who quits their job dramatically?','Who joins a gym in January and vanishes by February?','Who moves abroad?','Who finally takes the Goa trip that never happens?','Who goes viral on Instagram?','Who forgets everyone\'s birthday?','Who starts a side hustle?','Who buys a bike they don\'t need?','Who becomes a morning person?','Who gets a pet first?','Who says "let\'s catch up soon" and never does?']},
- thirties:{t:'Thirties & up',a:'30+',q:['Who finally starts their own business?','Who becomes a marathon runner overnight?','Who plans a trip and cancels last minute?','Who quits corporate life for the hills?','Who buys land in their hometown?','Who becomes a plant parent with 40 plants?','Who sends the most good morning forwards?','Who actually sticks to their resolution?','Who learns a new instrument?','Who joins the most WhatsApp groups?','Who gets a dog and posts it daily?','Who falls asleep first at the New Year party?']},
- family:{t:'Family',a:'All ages',q:['Who secretly finishes the sweets box?','Who asks "when is the marriage?" the most?','Who forwards the most fake news to the family group?','Who sleeps first at every family function?','Who is late to everything?','Who gives the longest speech at a wedding?','Who takes 100 selfies on every trip?','Who controls the TV remote?','Who fights about the AC temperature?','Who travels the most next year?','Who becomes the best cook?','Who calls everyone first on New Year?']}
+ office:{t:'Office',a:'Current team',q:['Who gets promoted first?','Who replies to emails at 2am?','Who says "let\'s take this offline" the most?','Who quits to start a startup?','Who talks for 5 minutes on mute?','Who raids the pantry snacks first?','Who takes the longest leave?','Who becomes the boss\'s favourite?','Who joins every meeting 5 minutes late?','Who books the meeting room and never shows up?','Who survives the year without a sick leave?','Who plans the next team outing?']},
+ family:{t:'Family',a:'Home group',q:['Who secretly finishes the sweets box?','Who asks "when is the marriage?" the most?','Who forwards the most fake news to the family group?','Who sleeps first at every family function?','Who is late to everything?','Who gives the longest speech at a wedding?','Who takes 100 selfies on every trip?','Who controls the TV remote?','Who fights about the AC temperature?','Who travels the most next year?','Who becomes the best cook?','Who calls everyone first on New Year?']},
+ school:{t:'School friends',a:'The OG gang',q:['Who still looks exactly like the class photo?','Who organises the school reunion?','Who gets married first?','Who moves abroad?','Who would still bunk class if they could?','Who still has their school ID card?','Who becomes famous first?','Who still talks about the school trip?','Who calls their class teacher on Teachers\' Day?','Who leaves the reunion group first?','Who becomes chief guest at the school day one day?','Who still owes someone ₹10 from the canteen?']},
+ cousins:{t:'Cousins',a:'Family, but fun',q:['Who becomes the family favourite?','Who gets asked "when is your marriage?" the most?','Who hosts the next family get-together?','Who skips the next function with an excuse?','Who knows all the family gossip?','Who becomes the family\'s tech support?','Who eats the most at the next wedding?','Who dances the most at the next sangeet?','Who moves out of the hometown?','Who calls grandma the most?','Who plans the cousins-only trip?','Who brings the best gifts?']},
+ bikers:{t:'Biker friends',a:'Ride gang',q:['Who rides to Ladakh first?','Who buys a new bike in 2027?','Who spends more on gear than on the bike?','Who gets lost even with Google Maps?','Who stops for chai every 30 km?','Who wakes up late for the 5am ride?','Who posts riding reels every weekend?','Who gets the first puncture of the year?','Who rides solo across the country?','Who modifies their bike the most?','Who cancels the ride because of rain?','Who leads the next group ride?']},
+ travel:{t:'Travel friends',a:'Trip gang',q:['Who plans the trip and does nothing else?','Who overpacks for a 2-day trip?','Who almost misses the train or flight?','Who takes 500 photos a day?','Who finds the cheapest stay?','Who goes on a solo trip abroad?','Who falls asleep on every bus ride?','Who bargains the hardest?','Who forgets their charger?','Who visits the most new places in 2027?','Who drops out of the trip last minute?','Who tries the strangest local food?']},
+ area:{t:'Area friends',a:'Street & society',q:['Who knows everyone\'s business on the street?','Who still plays street cricket?','Who moves out of the area first?','Who becomes the society association president?','Who hosts the next New Year party?','Who is always at the chai kadai?','Who gets a new car first?','Who feeds all the street dogs?','Who complains the most in the society group?','Who gets married first?','Who organises the next area cricket match?','Who still uses the oldest shortcut in the area?']},
+ excolleagues:{t:'Ex-colleagues',a:'Old office gang',q:['Who rejoins the old company?','Who becomes a CEO first?','Who still talks about the old boss?','Who switches jobs again in 2027?','Who starts their own company?','Who suggests a reunion and never comes?','Who still has the old office ID card?','Who moves abroad?','Who becomes a LinkedIn influencer?','Who keeps in touch with everyone?','Who takes a career break to travel?','Who still uses the old office slang?']}
 };
 const app=initializeApp(firebaseConfig),fdb=getFirestore(app),auth=getAuth(app);
 let uid=null,mode='db';
-const authReady=signInAnonymously(auth).then(c=>{uid=c.user.uid}).catch(()=>{});
+const authReady=new Promise(res=>{onAuthStateChanged(auth,u=>{if(u){uid=u.uid;renderAuth();res();if(!$('#mine').hidden)renderMine()}else signInAnonymously(auth).catch(()=>res())})});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,4500)};
+const isSigned=()=>{const u=auth.currentUser;return !!(u&&!u.isAnonymous)};
+function renderAuth(){const u=auth.currentUser,s=isSigned();$('#who').textContent=s?(u.displayName||u.providerData[0]?.displayName||u.email||''):'';$('#authBtn').textContent=s?'Sign out':'Sign in'}
+async function googleSignIn(){const p=new GoogleAuthProvider();try{await authReady;const cur=auth.currentUser;
+ if(cur&&cur.isAnonymous){try{await linkWithPopup(cur,p);await cur.reload()}catch(e){if(e.code!=='auth/credential-already-in-use')throw e;
+  const cred=GoogleAuthProvider.credentialFromError(e);const old=await getDocs(collection(fdb,'users',cur.uid,'groups'));
+  const r=await signInWithCredential(auth,cred);for(const d of old.docs)await setDoc(doc(fdb,'users',r.user.uid,'groups',d.id),d.data(),{merge:true})}}
+ else await signInWithPopup(auth,p);
+ renderAuth();toast('Signed in. Your groups are saved to your account.');if(!$('#mine').hidden)renderMine();if(!$('#group').hidden)render()}
+ catch(e){if(e.code==='auth/popup-closed-by-user')return;toast('Sign-in did not work here. If you opened this inside Instagram or WhatsApp, open it in Chrome or Safari and try again.')}}
+async function saveMine(id,data){try{await authReady;await setDoc(doc(fdb,'users',auth.currentUser.uid,'groups',id),{...data,at:Date.now()},{merge:true})}catch(e){}}
+async function renderMine(){await authReady;const u=auth.currentUser;if(!u)return;
+ $('#mNote').innerHTML=isSigned()?'Saved to your Google account. Open it on any phone or laptop.':'You are not signed in, so this list lives on this phone only. <button class="btn alt" id="mSign" style="min-height:40px;padding:6px 14px;margin-left:6px">Sign in to keep it</button>';
+ const ms=$('#mSign');if(ms)ms.onclick=googleSignIn;
+ $('#mList').innerHTML='<p>Loading…</p>';
+ try{const q=await getDocs(collection(fdb,'users',u.uid,'groups'));const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));
+  $('#mList').innerHTML=rows.length?rows.map(r=>`<a class="gi" href="#g-${esc(r.id)}"><div><b>${esc(r.name)}</b><br><span>${r.votedAs?'You voted as '+esc(r.votedAs):'You have not voted yet'}</span></div><span class="tagc">${r.created?'Created by you':'Joined'}</span></a>`).join(''):'<p>No groups yet. Start one, or open a link a friend sent you.</p>'}
+ catch(e){$('#mList').innerHTML='<p>Could not load your groups. Try again.</p>'}}
 const store={
  async getGroup(id){const s=await getDoc(doc(fdb,'groups',id));return s.exists()?s.data():null},
- async saveGroup(id,g){await authReady;return setDoc(doc(fdb,'groups',id),{...g,uid})},
- async saveVote(id,v){await authReady;return setDoc(doc(fdb,'votes',id+'_'+v.voter),{...v,uid})},
+ async saveGroup(id,g){await authReady;return setDoc(doc(fdb,'groups',id),{...g,uid:auth.currentUser.uid})},
+ async saveVote(id,v){await authReady;return setDoc(doc(fdb,'votes',id+'_'+v.voter),{...v,uid:auth.currentUser.uid})},
  watchVotes(id,cb,err){return onSnapshot(query(collection(fdb,'votes'),where('gid','==',id)),q=>cb(q.docs.map(d=>d.data())),err)}
 };
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-const views=['home','create','share','group'];
+const views=['home','create','share','group','mine'];
 function show(v){views.forEach(x=>$('#'+x).hidden=x!==v);window.scrollTo(0,0)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){location.hash='';show('home')}});
 
 /* ---------- create ---------- */
-let members=[],pack='twenties',chosen=new Set(),custom=[];
+let members=[],pack='school',chosen=new Set(),custom=[];
 function renderChips(){$('#chips').innerHTML=members.map((m,i)=>`<span class="chip">${esc(m)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(m)}">×</button></span>`).join('')}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){members.splice(+b.dataset.rm,1);renderChips()}});
 $('#memForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#memIn').value.trim();if(!v)return;
@@ -260,7 +309,7 @@ $('#makeGroup').addEventListener('click',async()=>{
  if(members.length<3){err.textContent='Add at least 3 names.';return}
  if(qs.length<3){err.textContent='Pick at least 3 questions.';return}
  err.textContent='Creating…';const id=code();
- try{await store.saveGroup(id,{name,members,qs,pack,created:Date.now()});err.textContent='';bump('groups');openShare(id,name)}
+ try{await store.saveGroup(id,{name,members,qs,pack,created:Date.now()});err.textContent='';bump('groups');saveMine(id,{name,created:true});ls.set('ww_j_'+id,'1');openShare(id,name)}
  catch(e){err.textContent='Could not save the group. Check you are signed in and try again.'}});
 
 /* ---------- share ---------- */
@@ -296,6 +345,7 @@ async function openGroup(id){show('group');GID=id;G=null;votes=[];if(unsub){unsu
  const t=setTimeout(()=>{if(!G)body().innerHTML='<p>Still loading. Check your connection.</p>'},10000);
  try{G=await store.getGroup(id)}catch(e){G=null}clearTimeout(t);
  if(!G){body().innerHTML=`<h1>No group found</h1><p>Check the code <b>${esc(id)}</b> and try again.</p>`;return}
+ if(!ls.get('ww_j_'+id)){ls.set('ww_j_'+id,'1');saveMine(id,{name:G.name})}
  const saved=ls.get('ww_me_'+id);me=saved!==null&&G.members[+saved]!==undefined?+saved:null;
  unsub=store.watchVotes(id,v=>{votes=v;if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
  stage=me!==null&&votes.some(v=>v.voter===me)?'results':'who';
@@ -312,7 +362,7 @@ function renderVote(){const q=G.qs[qi];
  body().querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ans[qi]=+b.dataset.a;
   if(qi<G.qs.length-1){qi++;renderVote();return}
   $('#vMsg').textContent='Sending your votes…';
-  try{await store.saveVote(GID,{gid:GID,voter:me,a:G.qs.map((_,i)=>ans[i]),at:Date.now()});bump('votes');stage='results';viewing=me;render()}
+  try{await store.saveVote(GID,{gid:GID,voter:me,a:G.qs.map((_,i)=>ans[i]),at:Date.now()});bump('votes');saveMine(GID,{name:G.name,votedAs:G.members[me]});stage='results';viewing=me;render()}
   catch(e){$('#vMsg').textContent='Could not save. Try again.'}});
  $('#vBack').onclick=()=>{if(qi){qi--;renderVote()}else{stage='who';render()}}}
 function tally(){return G.qs.map((q,qi)=>{const c=G.members.map(()=>0);votes.forEach(v=>{const x=v.a&&v.a[qi];if(Number.isInteger(x)&&c[x]!==undefined)c[x]++});const top=Math.max(...c);return{q,c,top,win:top?G.members.filter((_,i)=>c[i]===top):[]}})}
@@ -328,15 +378,18 @@ function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(vi
  <label class="small" for="pv">See someone else's prophecy</label><div class="picks" id="pv" style="margin-top:6px">${G.members.map((m,i)=>`<button class="pick${i===viewing?' on':''}" data-v="${i}">${esc(m)}</button>`).join('')}</div>
  <h2 style="font-size:32px;margin-top:34px">The verdicts</h2>
  <div class="verd">${T.map(t=>`<div class="vc"><div class="q">${esc(t.q)}</div><div class="w">${esc(t.win.join(' & ')||'—')}</div><div class="n">${label(t)}</div>${G.members.map((m,i)=>({m,c:t.c[i]})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>`<div class="br"><span>${esc(x.m)}</span><div><i style="width:${n?x.c/n*100:0}%"></i></div><span>${x.c}</span></div>`).join('')}</div>`).join('')}</div>
- <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button></div>`;
+ <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button>${isSigned()?'':'<button class="btn alt" id="rSign">Sign in to save this in My groups</button>'}</div>`;
+ const rs=$('#rSign');if(rs)rs.onclick=googleSignIn;
  body().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{viewing=+b.dataset.v;renderResults()});
  $('#again').onclick=()=>{location.hash='';startCreate()}}
 
 /* ---------- routing ---------- */
-function startCreate(){members=[];custom=[];$('#gName').value='';renderChips();setPack('twenties');$('#cErr').textContent='';show('create')}
+function startCreate(){members=[];custom=[];$('#gName').value='';renderChips();setPack('school');$('#cErr').textContent='';show('create')}
 $('#goCreate').onclick=startCreate;
 $('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#joinCode').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(c)location.hash='g-'+c});
-function route(){const h=location.hash.slice(1);if(h.startsWith('g-'))openGroup(h.slice(2));else if($('#group').hidden===false)show('home')}
+function route(){const h=location.hash.slice(1);if(h.startsWith('g-'))openGroup(h.slice(2));else if(h==='mine'){show('mine');renderMine()}else if(!$('#group').hidden||!$('#mine').hidden)show('home')}
+$('#authBtn').onclick=()=>{if(isSigned()){signOut(auth);toast('Signed out.')}else googleSignIn()};
+$('#mNew').onclick=()=>{location.hash='';startCreate()};
 window.addEventListener('hashchange',route);
 
 route();
