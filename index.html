@@ -29,9 +29,9 @@ input[type=text]{width:100%;font-size:16px;min-height:48px;padding:10px 14px;bor
 .small{font-size:13px;color:var(--mut)}
 [hidden]{display:none!important}
 .share{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
-.share a,.share button{width:48px;height:48px;border-radius:50%;display:inline-grid;place-items:center;border:0;cursor:pointer;color:#fff;text-decoration:none}
-.share svg{width:24px;height:24px;fill:currentColor}
-.share .lbl{font-size:14px;color:var(--mut);margin-right:4px}
+.share .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.share svg{width:20px;height:20px;fill:currentColor;flex:none}
+.share .wa{background:#1fa855;color:#fff}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px}
 .stats div{font-size:14px;color:var(--mut)}.stats b{display:block;font-family:"Bagel Fat One";font-weight:400;font-size:34px;color:var(--ink);line-height:1.1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -317,22 +317,20 @@ $('#makeGroup').addEventListener('click',async()=>{
 
 /* ---------- share ---------- */
 const linkFor=id=>BASE?BASE+'#g-'+id:'';
-function msgFor(id,name){const l=linkFor(id);return `Vote now: Who in ${name} will… 2027? It's anonymous. ${l?l+' ':''}(code: ${id})`}
+const inviteText=name=>`Who in ${name} will… 2027? 🔮 I've made our group. Vote anonymously and see what everyone thinks:`;
+function msgFor(id,name){return inviteText(name)+' '+linkFor(id)}
 function openShare(id,name){show('share');$('#sCode').textContent=id;const l=linkFor(id);$('#sLink').textContent=l||'Friends open this page and type the code above.';
- $('#sShare').innerHTML=shareRow(`Vote now: Who in ${name} will… 2027? It's anonymous. Code: ${id}`,l||BASE);
+ $('#sShare').innerHTML=shareRow(inviteText(name),l||BASE);
  $('#sNote').textContent=mode==='local'?'Test mode: votes only live on this device until you are signed in.':'';
  $('#sVote').onclick=()=>{location.hash='g-'+id}}
 
 /* ---------- share icons ---------- */
 const IC={
  wa:['#1fa855','M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.9 13.6c-.2.6-1.2 1.2-1.8 1.2-.5.1-1 .1-3.2-.8-2.7-1.1-4.4-3.9-4.5-4.1-.1-.2-1.1-1.4-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z',(t,u)=>'https://wa.me/?text='+encodeURIComponent(t+' '+u),'WhatsApp'],
- x:['#111','M18.9 2H22l-7.5 8.6L23 22h-6.8l-5.3-6.9L4.8 22H1.7l8-9.2L1 2h7l4.8 6.3L18.9 2zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20z',(t,u)=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u),'X'],
- fb:['#1877f2','M14 8.6V11h3.4l-.5 3.6H14V22h-4v-7.4H7.3V11H10V8.2C10 5.5 11.6 4 14.1 4c1.2 0 2.4.2 2.4.2v2.7h-1.4c-1.3 0-1.1.9-1.1 1.7z',(t,u)=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u),'Facebook'],
- tg:['#229ed9','M21.4 3.6 2.9 10.8c-1.2.5-1.2 1.2 0 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.7-1.4zM17.6 7.3l-7.9 7.1-.3 3.3-1.4-4.5 9.6-5.9z',(t,u)=>'https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+encodeURIComponent(t),'Telegram']
 };
 const LINK='M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0zM8.5 20a4.5 4.5 0 0 1-3.2-7.7l2.5-2.5a1 1 0 1 1 1.4 1.4l-2.5 2.5a2.5 2.5 0 0 0 3.5 3.5l2.5-2.5a1 1 0 1 1 1.4 1.4l-2.5 2.5A4.5 4.5 0 0 1 8.5 20zm7.1-5.4a1 1 0 0 1-.7-1.7l2.5-2.5a2.5 2.5 0 0 0-3.5-3.5l-2.5 2.5a1 1 0 0 1-1.4-1.4l2.5-2.5a4.5 4.5 0 0 1 6.4 6.4l-2.5 2.5a1 1 0 0 1-.8.2z';
-function shareRow(text,url){return `<div class="share"><span class="lbl">Share</span>${Object.values(IC).map(([c,p,f,n])=>`<a href="${esc(f(text,url))}" target="_blank" rel="noopener" style="background:${c}" aria-label="Share on ${n}" title="${n}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></a>`).join('')}<button type="button" data-copy="${esc(text+' '+url)}" style="background:var(--hot)" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24"><path d="${LINK}"/></svg></button></div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.title='Copied';b.style.outline='3px solid var(--gold)'}catch(err){b.title='Copy blocked'}});
+function shareRow(text,url){const [c,p,f]=IC.wa;return `<div class="share"><a class="btn wa" href="${esc(f(text,url))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>Share on WhatsApp</a><button type="button" class="btn alt" data-copy="${esc(text+' '+url)}"><svg viewBox="0 0 24 24"><path d="${LINK}"/></svg><span>Copy link</span></button></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const s=b.querySelector('span');try{await navigator.clipboard.writeText(b.dataset.copy);if(s){s.textContent='Copied!';setTimeout(()=>s.textContent='Copy link',2000)}}catch(err){if(s)s.textContent='Copy blocked'}});
 
 /* ---------- stats ---------- */
 let S={visits:0,groups:0,votes:0};
@@ -403,9 +401,9 @@ function prophecy(i,T){const mine=T.filter(t=>t.top&&t.c[i]===t.top).map(t=>verb
  const l=mine.length>1?mine.slice(0,-1).join(', ')+' and '+mine.at(-1):mine[0];return `${G.members[i]} ${l}.`}
 function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(viewing===null)viewing=me??0;
  const label=t=>{if(!t.top)return'No votes yet';const u=t.top===n&&n>1;return u?'Unanimous':t.win.length>1?`Tied, ${t.top} vote${t.top>1?'s':''} each`:`${t.top} of ${n} votes`};
- body().innerHTML=head()+`<div class="status"><span><b>${n} of ${N}</b> have voted. Results update live.</span><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msgFor(GID,G.name))}">Nudge the group</a></div>
+ body().innerHTML=head()+`<div class="status"><span><b>${n} of ${N}</b> have voted. Results update live.</span></div>
  <div class="proph"><p class="tag" style="margin:0 0 8px">${esc(G.name)} has decided</p><h2>${esc(G.members[viewing])}'s 2027</h2><p>${esc(prophecy(viewing,T))}</p><p class="tag">Screenshot this for your Instagram story</p></div>
- ${shareRow(`My friends voted on my 2027: "${prophecy(viewing,T)}" Find out what your group thinks of you:`,BASE)}
+ <h3 style="font-size:22px;margin:4px 0 0">Invite the group to vote</h3>${shareRow(inviteText(G.name),linkFor(GID))}
  <label class="small" for="pv">See someone else's prophecy</label><div class="picks" id="pv" style="margin-top:6px">${G.members.map((m,i)=>`<button class="pick${i===viewing?' on':''}" data-v="${i}">${esc(m)}</button>`).join('')}</div>
  <h2 style="font-size:32px;margin-top:34px">The verdicts</h2>
  <div class="verd">${T.map(t=>`<div class="vc"><div class="q">${esc(t.q)}</div><div class="w">${esc(t.win.join(' & ')||'—')}</div><div class="n">${label(t)}</div>${G.members.map((m,i)=>({m,c:t.c[i]})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>`<div class="br"><span>${esc(x.m)}</span><div><i style="width:${n?x.c/n*100:0}%"></i></div><span>${x.c}</span></div>`).join('')}</div>`).join('')}</div>
