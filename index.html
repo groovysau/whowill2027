@@ -202,6 +202,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .proph p{font-size:20px;margin:0}
 .proph .tag{font-size:13px;opacity:.85;margin-top:16px}
 .proph::after{content:"2027";position:absolute;right:-10px;bottom:-30px;font-family:"Bagel Fat One";font-size:130px;opacity:.15;line-height:1}
+.manage{margin-top:32px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:10px 18px 16px}
+.manage summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+.btn.danger{color:var(--hot);border-color:var(--hot);margin-top:6px}
 .status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 @media(max-width:700px){.verd{grid-template-columns:1fr}}
 </style>
@@ -235,7 +238,7 @@ const firebaseConfig = {
 };
 /* ================================================================================================== */
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getFirestore,doc,getDoc,getDocs,setDoc,collection,query,where,onSnapshot,increment,getCountFromServer} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,query,where,onSnapshot,increment,getCountFromServer} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,linkWithPopup,signInWithCredential,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 {
 const $=s=>document.querySelector(s);
@@ -345,11 +348,15 @@ async function bump(k){S[k]=(+S[k]||0)+1;renderStats();if(k!=='visits')return;tr
 /* ---------- group ---------- */
 let G=null,GID=null,votes=[],unsub=null,me=null,ans={},qi=0,viewing=null;
 const body=()=>$('#gBody');
-async function openGroup(id){show('group');GID=id;G=null;votes=[];if(unsub){unsub();unsub=null}
+let unsubG=null;
+function notFound(id){body().innerHTML=`<h1>No group found</h1><p>The code <b>${esc(id)}</b> doesn't match any group. It may have been deleted by its creator.</p><button class="btn alt" id="nfRm">Remove from My groups</button>`;
+ $('#nfRm').onclick=async()=>{try{await authReady;await deleteDoc(doc(fdb,'users',auth.currentUser.uid,'groups',id))}catch(e){}location.hash='mine'}}
+async function openGroup(id){show('group');GID=id;G=null;votes=[];if(unsub){unsub();unsub=null}if(unsubG){unsubG();unsubG=null}
  body().innerHTML='<p>Loading the group…</p>';
  const t=setTimeout(()=>{if(!G)body().innerHTML='<p>Still loading. Check your connection.</p>'},10000);
  try{G=await store.getGroup(id)}catch(e){G=null}clearTimeout(t);
- if(!G){body().innerHTML=`<h1>No group found</h1><p>Check the code <b>${esc(id)}</b> and try again.</p>`;return}
+ if(!G){notFound(id);return}
+ unsubG=onSnapshot(doc(fdb,'groups',id),s=>{if(GID!==id)return;if(!s.exists()){G=null;if(unsub){unsub();unsub=null}notFound(id);return}G=s.data();if(stage!=='vote')render()},()=>{});
  if(!ls.get('ww_j_'+id)){ls.set('ww_j_'+id,'1');saveMine(id,{name:G.name})}
  const saved=ls.get('ww_me_'+id);me=saved!==null&&G.members[+saved]!==undefined?+saved:null;
  unsub=store.watchVotes(id,v=>{votes=v;if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
@@ -360,7 +367,7 @@ function voted(i){return votes.some(v=>v.voter===i)}
 function render(){if(!G)return;
  if(stage==='who')return renderWho();if(stage==='vote')return renderVote();renderResults()}
 function head(){return `<h1>Who in ${esc(G.name)} will… 2027</h1>`}
-function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}" ${voted(i)&&i!==me?'disabled':''}>${esc(m)}${voted(i)?'<small>voted</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`;
+function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}" ${voted(i)&&i!==me?'disabled':''}>${esc(m)}${voted(i)?'<small>voted</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`+manageBox();bindManage();
  body().querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;ls.set('ww_me_'+GID,me);if(voted(me)){stage='results'}else{stage='vote';ans={};qi=0}render()})}
 function renderVote(){const q=G.qs[qi];
  body().innerHTML=`<div class="bar"><i style="width:${qi/G.qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${G.qs.length}, voting as ${esc(G.members[me])}</p><div class="qcard"><h2>${esc(q)}</h2><div class="picks">${G.members.map((m,i)=>`<button class="pick${ans[qi]===i?' on':''}" data-a="${i}">${esc(m)}</button>`).join('')}</div></div><div class="nav"><button class="btn alt" id="vBack">${qi?'← Previous':'← Not me'}</button><span class="small" id="vMsg"></span></div>`;
@@ -370,6 +377,25 @@ function renderVote(){const q=G.qs[qi];
   try{await store.saveVote(GID,{gid:GID,voter:me,a:G.qs.map((_,i)=>ans[i]),at:Date.now()});bump('votes');saveMine(GID,{name:G.name,votedAs:G.members[me]});stage='results';viewing=me;render()}
   catch(e){$('#vMsg').textContent='Could not save. Try again.'}});
  $('#vBack').onclick=()=>{if(qi){qi--;renderVote()}else{stage='who';render()}}}
+const isCreator=()=>!!(G&&auth.currentUser&&G.uid===auth.currentUser.uid);
+function manageBox(){if(!isCreator())return'';return `<details class="manage"${manageOpen?' open':''}><summary>Manage group <span class="small">(only you can see this)</span></summary>
+ <form class="row" id="addForm" style="margin-top:8px"><input type="text" id="addIn" maxlength="20" placeholder="Add a missing name" aria-label="Add a missing name" autocomplete="off"><button class="btn alt">Add</button></form>
+ <p class="small" id="addMsg">${G.members.length} of 15 people. Names can be added but not removed, so existing votes stay correct.</p>
+ <button class="btn alt danger" id="delBtn" type="button">Delete this group</button></details>`}
+let manageOpen=false,delArmed=false;
+function bindManage(){const f=$('#addForm');if(!f)return;const d=$('.manage');d.ontoggle=()=>{manageOpen=d.open};
+ f.onsubmit=async e=>{e.preventDefault();const v=$('#addIn').value.trim(),m=$('#addMsg');if(!v)return;
+  if(G.members.some(x=>x.toLowerCase()===v.toLowerCase())){m.textContent=v+' is already in the group.';return}
+  if(G.members.length>=15){m.textContent='The group already has 15 people.';return}
+  m.textContent='Adding…';try{await updateDoc(doc(fdb,'groups',GID),{members:[...G.members,v]});toast(v+' added. Share the link again so they can vote.')}catch(err){m.textContent='Could not add. Try again.'}};
+ $('#delBtn').onclick=async e=>{const b=e.currentTarget;
+  if(!delArmed){delArmed=true;b.textContent='Tap again to delete for everyone';setTimeout(()=>{delArmed=false;if(b.isConnected)b.textContent='Delete this group'},4000);return}
+  delArmed=false;b.disabled=true;b.textContent='Deleting…';const id=GID;
+  try{const q=await getDocs(query(collection(fdb,'votes'),where('gid','==',id)));for(const x of q.docs)await deleteDoc(x.ref);
+   await deleteDoc(doc(fdb,'users',auth.currentUser.uid,'groups',id)).catch(()=>{});
+   if(unsubG){unsubG();unsubG=null}if(unsub){unsub();unsub=null}
+   await deleteDoc(doc(fdb,'groups',id));toast('Group deleted.');location.hash='mine'}
+  catch(err){b.disabled=false;b.textContent='Delete this group';toast('Could not delete. Try again.')}}}
 function tally(){return G.qs.map((q,qi)=>{const c=G.members.map(()=>0);votes.forEach(v=>{const x=v.a&&v.a[qi];if(Number.isInteger(x)&&c[x]!==undefined)c[x]++});const top=Math.max(...c);return{q,c,top,win:top?G.members.filter((_,i)=>c[i]===top):[]}})}
 const verb=q=>q.replace(/^who\s+(will\s+)?/i,'').replace(/\?$/,'');
 function prophecy(i,T){const mine=T.filter(t=>t.top&&t.c[i]===t.top).map(t=>verb(t.q));
@@ -385,6 +411,7 @@ function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(vi
  <div class="verd">${T.map(t=>`<div class="vc"><div class="q">${esc(t.q)}</div><div class="w">${esc(t.win.join(' & ')||'—')}</div><div class="n">${label(t)}</div>${G.members.map((m,i)=>({m,c:t.c[i]})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>`<div class="br"><span>${esc(x.m)}</span><div><i style="width:${n?x.c/n*100:0}%"></i></div><span>${x.c}</span></div>`).join('')}</div>`).join('')}</div>
  <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button>${isSigned()?'':'<button class="btn alt" id="rSign">Sign in to save this in My groups</button>'}</div>`;
  const rs=$('#rSign');if(rs)rs.onclick=googleSignIn;
+ body().insertAdjacentHTML('beforeend',manageBox());bindManage();
  body().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{viewing=+b.dataset.v;renderResults()});
  $('#again').onclick=()=>{location.hash='';startCreate()}}
 
