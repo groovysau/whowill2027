@@ -204,6 +204,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .proph::after{content:"2027";position:absolute;right:-10px;bottom:-30px;font-family:"Bagel Fat One";font-size:130px;opacity:.15;line-height:1}
 .manage{margin-top:32px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:10px 18px 16px}
 .manage summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
+.linkbtn{background:none;border:0;padding:0 2px;color:var(--hot);font-weight:700;text-decoration:underline;cursor:pointer;min-height:32px}
+.clr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.clr .btn{min-height:40px;padding:6px 14px;font-size:15px}
 .btn.danger{color:var(--hot);border-color:var(--hot);margin-top:6px}
 .status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 @media(max-width:700px){.verd{grid-template-columns:1fr}}
@@ -359,7 +361,7 @@ async function openGroup(id){show('group');GID=id;G=null;votes=[];if(unsub){unsu
  const saved=ls.get('ww_me_'+id);me=saved!==null&&G.members[+saved]!==undefined?+saved:null;
  const autoMe=()=>{if(me!==null||!auth.currentUser)return;const mine=votes.find(x=>x.uid===auth.currentUser.uid);if(mine){me=mine.voter;ls.set('ww_me_'+id,me)}};
  authReady.then(()=>{if(GID!==id)return;autoMe();if(stage==='who'&&me!==null&&voted(me)){stage='results';render()}});
- unsub=store.watchVotes(id,v=>{votes=v;autoMe();if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
+ unsub=store.watchVotes(id,v=>{votes=v;autoMe();if(stage==='results'&&me!==null&&!voted(me)){stage='who'}if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
  stage=me!==null&&votes.some(v=>v.voter===me)?'results':'who';
  setTimeout(()=>{if(me!==null&&votes.some(v=>v.voter===me))stage='results';render()},0)}
 let stage='who';
@@ -368,7 +370,15 @@ function render(){if(!G)return;
  if(stage==='who')return renderWho();if(stage==='vote')return renderVote();renderResults()}
 function head(){return `<h1>Who in ${esc(G.name)} will… 2027</h1>`}
 function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}">${esc(m)}${voted(i)?'<small>voted · see results</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`+manageBox();bindManage();
- body().querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;ls.set('ww_me_'+GID,me);if(voted(me)){stage='results'}else{stage='vote';ans={};qi=0}render()})}
+ body().querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const i=+b.dataset.me;
+  if(voted(i)&&!isMyVote(i)){takenName(i);return}
+  me=i;ls.set('ww_me_'+GID,me);viewing=me;if(voted(me)){stage='results'}else{stage='vote';ans={};qi=0}render()})}
+const isMyVote=i=>{const v=votes.find(x=>x.voter===i);return !!(v&&auth.currentUser&&v.uid===auth.currentUser.uid)};
+function takenName(i){const n=esc(G.members[i]);body().innerHTML=head()+`<div class="qcard"><h2>${n} has already voted</h2>
+ <p>If that was you on another phone or browser, you can see the results. If you haven't voted yet, someone may have tapped your name by mistake. Ask the group creator to clear that vote, and then you can vote.</p>
+ <div class="acts"><button class="btn" id="tkYes">That was me, show results</button><button class="btn alt" id="tkNo">Back to names</button></div></div>`;
+ $('#tkYes').onclick=()=>{me=i;ls.set('ww_me_'+GID,me);viewing=me;stage='results';render()};
+ $('#tkNo').onclick=()=>{stage='who';render()}}
 function renderVote(){const q=G.qs[qi];
  body().innerHTML=`<div class="bar"><i style="width:${qi/G.qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${G.qs.length}, voting as ${esc(G.members[me])}</p><div class="qcard"><h2>${esc(q)}</h2><div class="picks">${G.members.map((m,i)=>`<button class="pick${ans[qi]===i?' on':''}" data-a="${i}">${esc(m)}</button>`).join('')}</div></div><div class="nav"><button class="btn alt" id="vBack">${qi?'← Previous':'← Not me'}</button><span class="small" id="vMsg"></span></div>`;
  body().querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{ans[qi]=+b.dataset.a;
@@ -381,6 +391,7 @@ const isCreator=()=>!!(G&&auth.currentUser&&G.uid===auth.currentUser.uid);
 function manageBox(){if(!isCreator())return'';return `<details class="manage"${manageOpen?' open':''}><summary>Manage group <span class="small">(only you can see this)</span></summary>
  <form class="row" id="addForm" style="margin-top:8px"><input type="text" id="addIn" maxlength="20" placeholder="Add a missing name" aria-label="Add a missing name" autocomplete="off"><button class="btn alt">Add</button></form>
  <p class="small" id="addMsg">${G.members.length} of 15 people. Names can be added but not removed, so existing votes stay correct.</p>
+ ${votes.length?`<p style="margin:14px 0 6px;font-weight:700">Clear a vote</p><p class="small" style="margin:0 0 8px">If someone voted under the wrong name, clear it so the right person can vote.</p><div class="clr">${votes.map(v=>`<button type="button" class="btn alt" data-clr="${v.voter}">${esc(G.members[v.voter]??'?')} ×</button>`).join('')}</div>`:''}
  <button class="btn alt danger" id="delBtn" type="button">Delete this group</button></details>`}
 let manageOpen=false,delArmed=false;
 function bindManage(){const f=$('#addForm');if(!f)return;const d=$('.manage');d.ontoggle=()=>{manageOpen=d.open};
@@ -388,6 +399,9 @@ function bindManage(){const f=$('#addForm');if(!f)return;const d=$('.manage');d.
   if(G.members.some(x=>x.toLowerCase()===v.toLowerCase())){m.textContent=v+' is already in the group.';return}
   if(G.members.length>=15){m.textContent='The group already has 15 people.';return}
   m.textContent='Adding…';try{await updateDoc(doc(fdb,'groups',GID),{members:[...G.members,v]});toast(v+' added. Share the link again so they can vote.')}catch(err){m.textContent='Could not add. Try again.'}};
+ document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.clr;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap to clear '+G.members[i]+"'s vote";setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent=G.members[i]+' ×'}},4000);return}
+  b.disabled=true;try{await deleteDoc(doc(fdb,'votes',GID+'_'+i));if(me===i){me=null;try{localStorage.removeItem('ww_me_'+GID)}catch(e){}}toast(G.members[i]+"'s vote cleared. They can vote now.")}catch(err){b.disabled=false;toast('Could not clear. Try again.')}});
  $('#delBtn').onclick=async e=>{const b=e.currentTarget;
   if(!delArmed){delArmed=true;b.textContent='Tap again to delete for everyone';setTimeout(()=>{delArmed=false;if(b.isConnected)b.textContent='Delete this group'},4000);return}
   delArmed=false;b.disabled=true;b.textContent='Deleting…';const id=GID;
@@ -403,7 +417,7 @@ function prophecy(i,T){const mine=T.filter(t=>t.top&&t.c[i]===t.top).map(t=>verb
  const l=mine.length>1?mine.slice(0,-1).join(', ')+' and '+mine.at(-1):mine[0];return `${G.members[i]} ${l}.`}
 function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(viewing===null)viewing=me??0;
  const label=t=>{if(!t.top)return'No votes yet';const u=t.top===n&&n>1;return u?'Unanimous':t.win.length>1?`Tied, ${t.top} vote${t.top>1?'s':''} each`:`${t.top} of ${n} votes`};
- body().innerHTML=head()+`<div class="status"><span><b>${n} of ${N}</b> have voted. Results update live.</span></div>
+ body().innerHTML=head()+`<div class="status"><span><b>${n} of ${N}</b> have voted. Results update live.</span>${me!==null?`<span class="small">You're in as <b>${esc(G.members[me])}</b>. <button class="linkbtn" id="chgMe">Not you?</button></span>`:''}</div>
  <div class="proph"><p class="tag" style="margin:0 0 8px">${esc(G.name)} has decided</p><h2>${esc(G.members[viewing])}'s 2027</h2><p>${esc(prophecy(viewing,T))}</p><p class="tag">Screenshot this for your Instagram story</p></div>
  <h3 style="font-size:22px;margin:4px 0 0">Invite the group to vote</h3>${shareRow(inviteText(G.name),linkFor(GID))}
  <label class="small" for="pv">See someone else's prophecy</label><div class="picks" id="pv" style="margin-top:6px">${G.members.map((m,i)=>`<button class="pick${i===viewing?' on':''}" data-v="${i}">${esc(m)}</button>`).join('')}</div>
@@ -411,6 +425,7 @@ function renderResults(){const T=tally(),n=votes.length,N=G.members.length;if(vi
  <div class="verd">${T.map(t=>`<div class="vc"><div class="q">${esc(t.q)}</div><div class="w">${esc(t.win.join(' & ')||'—')}</div><div class="n">${label(t)}</div>${G.members.map((m,i)=>({m,c:t.c[i]})).filter(x=>x.c).sort((a,b)=>b.c-a.c).map(x=>`<div class="br"><span>${esc(x.m)}</span><div><i style="width:${n?x.c/n*100:0}%"></i></div><span>${x.c}</span></div>`).join('')}</div>`).join('')}</div>
  <div class="acts" style="margin-top:30px"><button class="btn" id="again">Make one for another group</button>${isSigned()?'':'<button class="btn alt" id="rSign">Sign in to save this in My groups</button>'}</div>`;
  const rs=$('#rSign');if(rs)rs.onclick=googleSignIn;
+ const cm=$('#chgMe');if(cm)cm.onclick=()=>{try{localStorage.removeItem('ww_me_'+GID)}catch(e){}me=null;viewing=null;stage='who';render()};
  body().insertAdjacentHTML('beforeend',manageBox());bindManage();
  body().querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{viewing=+b.dataset.v;renderResults()});
  $('#again').onclick=()=>{location.hash='';startCreate()}}
