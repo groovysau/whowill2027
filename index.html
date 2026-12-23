@@ -357,7 +357,9 @@ async function openGroup(id){show('group');GID=id;G=null;votes=[];if(unsub){unsu
  unsubG=onSnapshot(doc(fdb,'groups',id),s=>{if(GID!==id)return;if(!s.exists()){G=null;if(unsub){unsub();unsub=null}notFound(id);return}G=s.data();if(stage!=='vote')render()},()=>{});
  if(!ls.get('ww_j_'+id)){ls.set('ww_j_'+id,'1');saveMine(id,{name:G.name})}
  const saved=ls.get('ww_me_'+id);me=saved!==null&&G.members[+saved]!==undefined?+saved:null;
- unsub=store.watchVotes(id,v=>{votes=v;if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
+ const autoMe=()=>{if(me!==null||!auth.currentUser)return;const mine=votes.find(x=>x.uid===auth.currentUser.uid);if(mine){me=mine.voter;ls.set('ww_me_'+id,me)}};
+ authReady.then(()=>{if(GID!==id)return;autoMe();if(stage==='who'&&me!==null&&voted(me)){stage='results';render()}});
+ unsub=store.watchVotes(id,v=>{votes=v;autoMe();if(stage==='who'&&me!==null&&voted(me))stage='results';if(stage==='results'||stage==='who')render()},()=>{});
  stage=me!==null&&votes.some(v=>v.voter===me)?'results':'who';
  setTimeout(()=>{if(me!==null&&votes.some(v=>v.voter===me))stage='results';render()},0)}
 let stage='who';
@@ -365,7 +367,7 @@ function voted(i){return votes.some(v=>v.voter===i)}
 function render(){if(!G)return;
  if(stage==='who')return renderWho();if(stage==='vote')return renderVote();renderResults()}
 function head(){return `<h1>Who in ${esc(G.name)} will… 2027</h1>`}
-function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}" ${voted(i)&&i!==me?'disabled':''}>${esc(m)}${voted(i)?'<small>voted</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`+manageBox();bindManage();
+function renderWho(){body().innerHTML=head()+`<p>First, who are you? Your votes stay anonymous.</p><div class="picks">${G.members.map((m,i)=>`<button class="pick" data-me="${i}">${esc(m)}${voted(i)?'<small>voted · see results</small>':''}</button>`).join('')}</div><p class="small" style="margin-top:16px">${votes.length} of ${G.members.length} have voted</p>`+manageBox();bindManage();
  body().querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{me=+b.dataset.me;ls.set('ww_me_'+GID,me);if(voted(me)){stage='results'}else{stage='vote';ans={};qi=0}render()})}
 function renderVote(){const q=G.qs[qi];
  body().innerHTML=`<div class="bar"><i style="width:${qi/G.qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${G.qs.length}, voting as ${esc(G.members[me])}</p><div class="qcard"><h2>${esc(q)}</h2><div class="picks">${G.members.map((m,i)=>`<button class="pick${ans[qi]===i?' on':''}" data-a="${i}">${esc(m)}</button>`).join('')}</div></div><div class="nav"><button class="btn alt" id="vBack">${qi?'← Previous':'← Not me'}</button><span class="small" id="vMsg"></span></div>`;
